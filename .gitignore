@@ -1,0 +1,22 @@
+# Advent of Code 2026 (EYG)
+
+# Personal puzzle input and scraped pages
+input.txt
+**/input.txt
+**/puzzle/*.html
+
+# Pi harness state
+.pi/
+.agents/
+policies/
+
+# EYG scratch / build leftovers
+out/
+*.orig
+*.bak
+
+# OS / editor noise
+.DS_Store
+*~
+*.swp
+*.swo
