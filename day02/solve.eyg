@@ -1,0 +1,70 @@
+let list = @standard.list
+let integer = @standard.integer
+let str = @standard.string
+let keylist = @standard.keylist
+
+let cwd = match perform CWD({}) {
+  Ok(cwd) -> { cwd }
+  Error(_) -> { "/" }
+}
+let path = !string_append(cwd, "/day02/input.txt")
+
+let parse_color = (character) -> {
+    match character {
+        "r" -> { Red({}) }
+        "o" -> { Orange({}) }
+        "y" -> { Yellow({}) }
+        "g" -> { Green({}) }
+        "b" -> { Blue({}) }
+        "v" -> { Violet({}) }
+        | (_) -> { Red({}) }
+    }
+}
+
+let move_robot_once = (state) -> {
+  let next_color = match state.color {
+    Red(_) -> { Orange({}) }
+    Orange(_) -> { Yellow({}) }
+    Yellow(_) -> { Green({}) }
+    Green(_) -> { Blue({}) }
+    Blue(_) -> { Violet({}) }
+    Violet(_) -> { Red({}) }
+  }
+  { color: next_color, total_distance: !int_add(state.total_distance, 1) }
+}
+
+let run_until_color = !fix((self, state, to_color) -> {
+  let result_state = move_robot_once(state)
+  match !equal(result_state.color, to_color) {
+    True(_) -> self(result_state, to_color)
+    False(_) -> result_state
+  }
+})
+
+let run_program = (program) -> {
+  let transition = (to_color, state) -> {
+    run_until_color(state, to_color)
+  }
+  !list_fold(program, { color: Red({}), total_distance: 0 }, transition)
+}
+
+
+match perform ReadFile({path, offset: 0, limit: 1000000}) {
+  Ok(bytes) -> {
+    let character_list = !binary_fold(bytes, [], (byte, acc) -> {
+      let char = match !string_from_binary(!binary_from_integers([byte])) {
+        Ok(t) -> { t }
+        Error(_) -> { "Failed to parse string from binary." }
+      }
+      list.append(acc, [char])
+    })
+    let _ = perform StandardOut(str.concat(["program: ", character_list]))
+    let program = list.map(parse_color, character_list)
+    let result = run_program(program)
+    perform StandardOut("total distance: ", result.total_distance)
+  }
+  Error(reason) -> {
+    perform StandardOut("Failed to read the input file.")
+  }
+}
+
